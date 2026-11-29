@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="GanttBoy: harmonogram projektów dla małych studiów. Co to jest, dla kogo, stan prac, technologia, następne kroki i kierunek wersji 3.0.">
+<meta property="og:title" content="GanttBoy w skrócie">
+<meta property="og:description" content="Harmonogram projektów dla małych studiów. Wygląda prosto, a robi dużo.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 24'%3E%3Crect x='0' y='1' width='16' height='6' rx='3' fill='%233b6fd8'/%3E%3Crect x='7' y='9' width='18' height='6' rx='3' fill='%23d9863a'/%3E%3Crect x='3' y='17' width='14' height='6' rx='3' fill='%231fb455'/%3E%3C/svg%3E">
+<title>GanttBoy w skrócie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Układ: jedna kolumna do skanowania; każda sekcja = nagłówek + 3–6 krótkich punktów. Język wizualny samego GanttBoya (Plex, papier, paski Gantta, kropki statusów). */
+:root {
+  --bg: #f7f3ec; --paper: #fffdf9; --ink: #26231f; --muted: #6f675d; --line: #e6ddcf;
+  --acc: #3b6fd8; --acc-soft: #e6edfb;
+  --ok: #1fb455; --warn: #e0a400; --done: #7c3aed; --plan: #9a9184;
+  --c1: #3b6fd8; --c2: #d9863a; --c3: #2f9e77; --c4: #9b72d0; --c5: #c9577f; --c6: #c49a1a; --c7: #3aa3c2;
+  --f-head: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --f-label: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+  --f-body: "IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #1b1917; --paper: #24211e; --ink: #f1ece4; --muted: #ada396; --line: #3a352f; --acc: #7ea4f0; --acc-soft: #26324a; --plan: #8d8478; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #1b1917; --paper: #24211e; --ink: #f1ece4; --muted: #ada396; --line: #3a352f; --acc: #7ea4f0; --acc-soft: #26324a; --plan: #8d8478; color-scheme: dark }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--f-body); }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 36px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 56px; }
+a { color: var(--acc); }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+h2 { font: 500 24px/1.2 var(--f-head); letter-spacing: -.01em; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+h2 small { font: 14px var(--f-body); color: var(--muted); letter-spacing: 0; }
+.eyebrow { font: 500 12px var(--f-head); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+section { display: grid; gap: 18px; min-width: 0; }
+.sd { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+
+/* Nagłówek */
+.top { display: grid; gap: 18px; }
+.brand { display: flex; gap: clamp(12px, 2vw, 20px); align-items: center; }
+.brand svg.logo { width: clamp(50px, 8vw, 75px); height: auto; flex: none; }
+h1 { font: 500 clamp(40px, 7vw, 64px)/1 var(--f-head); letter-spacing: -.03em; }
+.lead { font-size: clamp(19px, 2.4vw, 23px); line-height: 1.4; max-width: 34ch; margin: 0; }
+.thesis { border-left: 3px solid var(--acc); padding: 4px 0 4px 16px; font: 500 15px/1.5 var(--f-head); color: var(--muted); max-width: 60ch; margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: 500 14px var(--f-label); border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 5px 12px; display: inline-flex; gap: 7px; align-items: center; color: var(--ink); text-decoration: none; }
+a.chip:hover { border-color: var(--acc); }
+
+/* 30 sekund */
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 760px) { .three { grid-template-columns: 1fr; } }
+.tile { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: grid; gap: 8px; align-content: start; }
+.tile h3 { font: 600 13px var(--f-head); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.tile p { margin: 0; font-size: 17px; line-height: 1.45; }
+
+/* Typy użytkownika */
+.types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 760px) { .types { grid-template-columns: 1fr; } }
+.type { border-radius: 18px; padding: 18px; display: grid; gap: 10px; align-content: start; background: var(--paper); border: 1px solid var(--line); }
+.type .sym { font: 600 22px var(--f-head); }
+.type h3 { font: 600 20px var(--f-label); }
+.type ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 15px; }
+.type .start { font: 500 13px var(--f-head); color: var(--muted); border-top: 1px dashed var(--line); padding-top: 10px; }
+.type .start b { color: var(--ink); }
+.type.a { border-radius: 26px 18px 30px 16px; }
+.type.m { border-radius: 6px; }
+.note { font-size: 15px; color: var(--muted); margin: 0; }
+
+/* Funkcje ze statusem */
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 500 14px var(--f-label); color: var(--muted); }
+.legend span { display: inline-flex; gap: 7px; align-items: center; }
+.feats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px; }
+@media (max-width: 760px) { .feats { grid-template-columns: 1fr; } }
+.feat { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 4px 10px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.feat b { font: 600 16px var(--f-label); }
+.feat span.d { grid-column: 2; font-size: 15px; color: var(--muted); }
+.feat .sd { transform: translateY(1px); }
+
+/* Historia jako Gantt */
+.gantt { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: grid; gap: 6px; overflow-x: auto; }
+.grow { display: grid; grid-template-columns: minmax(130px, 200px) minmax(320px, 1fr); gap: 14px; align-items: center; min-height: 36px; }
+.grow .lbl { font: 600 15px var(--f-label); }
+.grow .lbl small { display: block; font: 400 13px var(--f-body); color: var(--muted); }
+.lane { position: relative; height: 26px; }
+.bar { position: absolute; top: 0; height: 26px; border-radius: 7px; color: #fff; font: 500 13px/26px var(--f-label); padding: 0 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar.ghost { background: transparent !important; border: 1.5px dashed var(--plan); color: var(--muted); line-height: 23px; }
+.gfoot { font: 12px var(--f-head); color: var(--muted); padding-top: 6px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+/* Technologia: infografika */
+.infowrap { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 12px; overflow-x: auto; }
+svg.info { display: block; width: 100%; min-width: 720px; height: auto; }
+svg.info .n { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+svg.info .hl { stroke-width: 2; }
+svg.info .t { font: 600 16px var(--f-label); fill: var(--ink); }
+svg.info .t.mono { font: 500 17px var(--f-head); letter-spacing: -.02em; }
+svg.info .s { font: 13px var(--f-body); fill: var(--muted); }
+svg.info .s.b { fill: var(--ink); font-weight: 500; }
+svg.info .lk { fill: var(--acc); text-decoration: underline; }
+svg.info a:hover .lk, svg.info a:focus .lk { fill: var(--ink); }
+svg.info .col { font: 600 12px var(--f-head); letter-spacing: .1em; fill: var(--muted); }
+svg.info .ar { stroke: var(--muted); stroke-width: 1.6; }
+svg.info .ahp { fill: var(--muted); }
+svg.info .l { font: 500 12px var(--f-label); fill: var(--ink); }
+.ghlinks { display: flex; flex-wrap: wrap; gap: 8px; }
+.ghlinks a { font: 500 14px var(--f-label); border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 5px 12px; text-decoration: none; }
+.ghlinks a:hover { border-color: var(--acc); }
+
+/* Następne kroki */
+ol.next { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: n; }
+ol.next li { counter-increment: n; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 2px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
+ol.next li::before { content: counter(n, decimal-leading-zero); font: 600 18px var(--f-head); color: var(--acc); grid-row: span 2; }
+ol.next b { font: 600 16px var(--f-label); }
+ol.next span { font-size: 15px; color: var(--muted); }
+
+/* Zrzuty */
+.shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 760px) { .shots { grid-template-columns: 1fr; } }
+figure { margin: 0; display: grid; gap: 8px; min-width: 0; }
+figure.wide { grid-column: 1 / -1; }
+figure a { display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--paper); }
+figure img { display: block; width: 100%; height: auto; }
+figcaption { font-size: 14px; color: var(--muted); }
+figcaption b { color: var(--ink); font: 600 15px var(--f-label); }
+.v3 { display: grid; gap: 10px; }
+.v3 ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.v3 li b { font: 600 16px var(--f-label); }
+.badge { font: 600 11px var(--f-head); text-transform: uppercase; letter-spacing: .08em; background: var(--ink); color: var(--bg); border-radius: 6px; padding: 3px 7px; }
+footer { font: 13px var(--f-head); color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="eyebrow">Stan projektu · wersja 2.1‑a9 · 29.11.2026</div>
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 30 24" aria-hidden="true"><rect x="0" y="1" width="16" height="6" rx="3" fill="#3b6fd8"/><rect x="7" y="9" width="18" height="6" rx="3" fill="#d9863a"/><rect x="3" y="17" width="14" height="6" rx="3" fill="#1fb455"/></svg>
+      <h1>GanttBoy</h1>
+    </div>
+    <p class="lead">Harmonogram projektów dla małych studiów. Wygląda prosto, a robi dużo.</p>
+    <p class="thesis">Na wejściu prawie nic: jedna Kropla na notatkę, głos albo zdjęcie.<br>Na wyjściu każda potrzebna forma: Gantt, lista, kanban, raport godzin, oferta.</p>
+    <div class="chips">
+      <a class="chip" href="https://ganttboy.pages.dev" target="_blank" rel="noopener"><span class="sd" style="background:var(--ok)"></span>Strona i demo: ganttboy.pages.dev</a>
+      <span class="chip"><span class="sd" style="background:var(--warn)"></span>Wersja sieciowa: test z zespołem w grudniu</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>W 30 sekund</h2>
+    <div class="three">
+      <div class="tile"><h3>Co to jest</h3><p>Aplikacja w przeglądarce do planowania projektów: oś czasu (Gantt), lista zadań na dziś, notatki, komentarze i czas pracy w jednym miejscu.</p></div>
+      <div class="tile"><h3>Dla kogo</h3><p>Małe studia projektowe, strategiczne i badawcze, które pracują etapami i pokazują wyniki klientowi.</p></div>
+      <div class="tile"><h3>Po co</h3><p>Widzieć, ile naprawdę zajmuje projekt, szybciej wyceniać kolejne i wysyłać klientowi czytelne harmonogramy i oferty.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Trzy typy osób <small>ten sam projekt, inny ekran i inny ton</small></h2>
+    <div class="types">
+      <div class="type a">
+        <div class="sym" style="color:var(--c5)">●</div>
+        <h3>Artysta</h3>
+        <ul><li>Twórczy nieład, myśli obrazami</li><li>Widzi kształty i rytm zamiast liczb</li><li>Miękkie, ruchome formy</li></ul>
+        <div class="start">Start: <b>Stos / tablica</b></div>
+      </div>
+      <div class="type">
+        <div class="sym" style="color:var(--c1)">◐</div>
+        <h3>Kreator</h3>
+        <ul><li>Raz swoboda, raz porządek</li><li>Pomysł szybko zamienia w plan</li><li>Długie zadania prowadzi na osi czasu</li></ul>
+        <div class="start">Start: <b>wrzutnia pomysłów (notatnik)</b></div>
+      </div>
+      <div class="type m">
+        <div class="sym" style="color:var(--c3)">■</div>
+        <h3>Manager</h3>
+        <ul><li>Porządek, terminy, liczby</li><li>Godziny plan / zużyte, raporty</li><li>Spokojny, techniczny wygląd</li></ul>
+        <div class="start">Start: <b>Gantt albo lista projektów</b></div>
+      </div>
+    </div>
+    <p class="note">Każdy może ustawić własny ekran startowy. Wygląd (skórki) i sposób sterowania wybiera każda osoba osobno.</p>
+  </section>
+
+  <section>
+    <h2>Co już umie</h2>
+    <div class="legend"><span><i class="sd" style="background:var(--ok)"></i>działa</span><span><i class="sd" style="background:var(--warn)"></i>zbudowane, w testach</span><span><i class="sd" style="border:2px solid var(--plan);width:10px;height:10px"></i>zaprojektowane, następne</span></div>
+    <div class="feats">
+      <div class="feat"><i class="sd" style="background:var(--ok)"></i><b>Gantt wielu projektów</b><span class="d">Kroki, punkty milowe, etapy w kroku (warsztat, przegląd, akceptacja), statusy, procent wykonania</span></div>
+      <div class="feat"><i class="sd" style="background:var(--ok)"></i><b>Lista zadań na dziś</b><span class="d">Zadania projektowe i własne, godziny, przypomnienia, ★ „super ważne”</span></div>
+      <div class="feat"><i class="sd" style="background:var(--ok)"></i><b>Kalendarz i pliki</b><span class="d">Eksport do kalendarza (.ics), zapis i import projektów, druk / PDF</span></div>
+      <div class="feat"><i class="sd" style="background:var(--ok)"></i><b>Komentarze, notatnik, czat</b><span class="d">Przy każdym kroku i projekcie; pilne na czerwono</span></div>
+      <div class="feat"><i class="sd" style="background:var(--ok)"></i><b>Logowanie e‑mailem</b><span class="d">Bez hasła: link na skrzynkę. Konto jest opcjonalne</span></div>
+      <div class="feat"><i class="sd" style="background:var(--warn)"></i><b>Projekty w bazie danych</b><span class="d">Te same projekty na komputerze, telefonie i w drugiej przeglądarce</span></div>
+      <div class="feat"><i class="sd" style="background:var(--warn)"></i><b>Czas pracy</b><span class="d">Stoper, Pomodoro, wpisy ręczne, przypisane do projektu i kroku</span></div>
+      <div class="feat"><i class="sd" style="background:var(--warn)"></i><b>Praca zespołu</b><span class="d">Role i uprawnienia w bazie (sprawdzone 27 testami), zmiany widoczne na żywo; test z ludźmi w grudniu</span></div>
+      <div class="feat"><i class="sd" style="border:2px solid var(--plan)"></i><b>Wyceny z godzin</b><span class="d">Godziny planowane i zużyte × stawki za rodzaj usługi (warsztat, projekt, research)</span></div>
+      <div class="feat"><i class="sd" style="border:2px solid var(--plan)"></i><b>Oferty z szablonów</b><span class="d">Szablon harmonogramu + stawki → estetyczny PDF z logo i kolorami studia</span></div>
+      <div class="feat"><i class="sd" style="border:2px solid var(--plan)"></i><b>Panel klienta</b><span class="d">Link bez konta: wynik etapu, uwagi przypięte na obrazie, „Akceptuję”</span></div>
+      <div class="feat"><i class="sd" style="border:2px solid var(--plan)"></i><b>Kropla i 9 widoków</b><span class="d">Tekst, głos albo zdjęcie zamienia się w plan; joystick przełącza widoki</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Jak powstał <small>historia projektu jako harmonogram</small></h2>
+    <div class="gantt" role="img" aria-label="Etapy powstawania GanttBoya: papier, Figma, Claude z MCP, wersje 1.0–1.3, 2.0, 2.1 z kontami, LAB i wersja 3.0">
+      <div class="grow"><div class="lbl">Papier<small>ideacja, szkice</small></div><div class="lane"><div class="bar" style="left:0;width:16%;background:var(--c6)">szkice</div></div></div>
+      <div class="grow"><div class="lbl">Figma<small>makieta i notatki projektowe</small></div><div class="lane"><div class="bar" style="left:10%;width:20%;background:var(--c5)">makieta</div></div></div>
+      <div class="grow"><div class="lbl">Claude + MCP<small>budowa, testy, decyzje</small></div><div class="lane"><div class="bar" style="left:22%;width:78%;background:var(--c4)">Claude Code z łącznikami MCP przez cały projekt</div></div></div>
+      <div class="grow"><div class="lbl">1.0 – 1.3<small>Gantt Master, lokalnie</small></div><div class="lane"><div class="bar" style="left:24%;width:20%;background:var(--c2)">jeden projekt, plik</div></div></div>
+      <div class="grow"><div class="lbl">2.0<small>11.11.2026</small></div><div class="lane"><div class="bar" style="left:44%;width:14%;background:var(--c1)">wg Figmy</div></div></div>
+      <div class="grow"><div class="lbl">2.1 · konta<small>11–27.11.2026</small></div><div class="lane"><div class="bar" style="left:56%;width:24%;background:var(--c3)">baza, e‑mail, zespół</div></div></div>
+      <div class="grow"><div class="lbl">LAB → 3.0<small>eksperymenty, od 28.11.2026</small></div><div class="lane"><div class="bar ghost" style="left:78%;width:22%">Kropla, Morf</div></div></div>
+      <div class="gfoot"><span>start</span><span>dziś: 29.11.2026</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Technologia <small>co z czym współpracuje; ramki GitHub i Cloudflare są klikalne</small></h2>
+    <div class="infowrap">
+    <svg class="info" viewBox="0 0 960 560" role="img" aria-labelledby="infoT infoD">
+      <title id="infoT">Technologie GanttBoya i zależności między nimi</title>
+      <desc id="infoD">Papier, potem Figma, potem Claude Code z łącznikami MCP. Claude zapisuje kod w GitHubie, GitHub publikuje stronę w Cloudflare Pages. Osoby w studiu otwierają aplikację GanttBoy w przeglądarce. Aplikacja zapisuje projekty i czas w Supabase, a Supabase wysyła link logowania na e-mail.</desc>
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahp"/></marker></defs>
+      <text class="col" x="20" y="22">1 · JAK POWSTAJE</text>
+      <text class="col" x="330" y="22">2 · KOD I PUBLIKACJA</text>
+      <text class="col" x="670" y="22">3 · JAK DZIAŁA</text>
+
+      <!-- 1. proces -->
+      <rect class="n" x="20" y="44" width="230" height="60" rx="12"/>
+      <text class="t" x="38" y="70">✎ Papier</text><text class="s" x="38" y="91">ideacja i szkice odręczne</text>
+      <rect class="n" x="20" y="140" width="230" height="60" rx="12"/>
+      <text class="t" x="38" y="166">Figma</text><text class="s" x="38" y="187">makieta i notatki projektowe</text>
+      <rect class="n hl" x="20" y="236" width="230" height="128" rx="12" style="stroke:var(--c4)"/>
+      <text class="t" x="38" y="262">Claude Code</text><text class="s" x="38" y="283">budowa, testy, decyzje</text>
+      <text class="s b" x="38" y="312">MCP, czyli łączniki do narzędzi:</text>
+      <text class="s" x="38" y="333">Figma · Playwright (testy)</text>
+      <text class="s" x="38" y="352">· GitHub</text>
+      <line class="ar" x1="135" y1="104" x2="135" y2="138" marker-end="url(#ah)"/>
+      <line class="ar" x1="135" y1="200" x2="135" y2="234" marker-end="url(#ah)"/>
+
+      <!-- 2. kod i publikacja -->
+      <rect class="n hl" x="330" y="196" width="260" height="196" rx="12" style="stroke:var(--ink)"/>
+      <a href="https://github.com/Gumatoster/ganttboy" target="_blank" rel="noopener"><text class="t lk" x="348" y="224">GitHub ↗</text></a>
+      <text class="s" x="348" y="245">repozytorium prywatne, na zaproszenie</text>
+      <a href="https://github.com/Gumatoster/ganttboy/tree/main" target="_blank" rel="noopener"><text class="s lk" x="348" y="276">↗ main: wydanie 2.1‑a7</text></a>
+      <a href="https://github.com/Gumatoster/ganttboy/tree/lab" target="_blank" rel="noopener"><text class="s lk" x="348" y="301">↗ lab: 2.1‑a9 + eksperymenty</text></a>
+      <a href="https://github.com/Gumatoster/ganttboy/tags" target="_blank" rel="noopener"><text class="s lk" x="348" y="326">↗ wersje (tagi)</text></a>
+      <a href="https://github.com/Gumatoster/ganttboy/commits/lab" target="_blank" rel="noopener"><text class="s lk" x="348" y="351">↗ historia zmian</text></a>
+      <text class="s" x="348" y="376">kod, dokumentacja, dziennik zmian</text>
+      <a href="https://ganttboy.pages.dev" target="_blank" rel="noopener">
+        <rect class="n hl" x="330" y="440" width="260" height="74" rx="12" style="stroke:#f38020"/>
+        <text class="t lk" x="348" y="468">Cloudflare Pages ↗</text><text class="s" x="348" y="490">ganttboy.pages.dev: strona i demo</text></a>
+      <line class="ar" x1="250" y1="300" x2="328" y2="300" marker-end="url(#ah)"/>
+      <text class="l" x="289" y="292" text-anchor="middle">zapis</text>
+      <line class="ar" x1="460" y1="392" x2="460" y2="438" marker-end="url(#ah)"/>
+      <text class="l" x="470" y="420">publikacja</text>
+
+      <!-- 3. działanie -->
+      <rect class="n" x="670" y="44" width="270" height="60" rx="12"/>
+      <text class="t" x="688" y="70">Osoby w studiu</text><text class="s" x="688" y="91">Artysta · Kreator · Manager</text>
+      <rect class="n hl" x="670" y="140" width="270" height="96" rx="12" style="stroke:var(--acc)"/>
+      <g transform="translate(688,160) scale(1.2)"><rect x="0" y="1" width="16" height="6" rx="3" fill="#3b6fd8"/><rect x="7" y="9" width="18" height="6" rx="3" fill="#d9863a"/><rect x="3" y="17" width="14" height="6" rx="3" fill="#1fb455"/></g>
+      <text class="t mono" x="728" y="180">GanttBoy 2.1</text>
+      <text class="s" x="688" y="208">aplikacja w przeglądarce</text><text class="s" x="688" y="226">HTML · CSS · JavaScript, jeden plik</text>
+      <rect class="n hl" x="670" y="290" width="270" height="130" rx="12" style="stroke:var(--c3)"/>
+      <text class="t" x="688" y="316">Supabase</text>
+      <text class="s" x="688" y="340">• baza danych PostgreSQL</text>
+      <text class="s" x="688" y="360">• logowanie linkiem e‑mail</text>
+      <text class="s" x="688" y="380">• uprawnienia do danych (RLS)</text>
+      <text class="s" x="688" y="400">• zmiany na żywo dla zespołu</text>
+      <rect class="n" x="670" y="464" width="270" height="60" rx="12"/>
+      <text class="t" x="688" y="490">Skrzynka e‑mail</text><text class="s" x="688" y="511">link logowania, bez hasła</text>
+      <line class="ar" x1="805" y1="104" x2="805" y2="138" marker-end="url(#ah)"/>
+      <text class="l" x="815" y="126">korzystają</text>
+      <line class="ar" x1="805" y1="238" x2="805" y2="288" marker-start="url(#ah)" marker-end="url(#ah)"/>
+      <text class="l" x="815" y="268">projekty, czas, komentarze</text>
+      <line class="ar" x1="805" y1="420" x2="805" y2="462" marker-end="url(#ah)"/>
+      <text class="l" x="815" y="446">wysyła link</text>
+      <path class="ar" d="M590 477 H630 V188 H668" fill="none" marker-end="url(#ah)"/>
+      <text class="l" x="622" y="330" transform="rotate(-90 622 330)" text-anchor="middle">udostępnia aplikację</text>
+    </svg>
+    </div>
+    <div class="ghlinks">
+      <a href="https://github.com/Gumatoster/ganttboy" target="_blank" rel="noopener">GitHub: repozytorium</a>
+      <a href="https://github.com/Gumatoster/ganttboy/tree/lab" target="_blank" rel="noopener">gałąź lab (2.1‑a9 i 3.0)</a>
+      <a href="https://github.com/Gumatoster/ganttboy/tags" target="_blank" rel="noopener">wersje</a>
+      <a href="https://github.com/Gumatoster/ganttboy/commits/lab" target="_blank" rel="noopener">historia zmian</a>
+      <a href="https://ganttboy.pages.dev" target="_blank" rel="noopener">strona i demo</a>
+    </div>
+    <p class="note">Repozytorium jest prywatne. Osoby sprawdzające dostają dostęp na zaproszenie.</p>
+  </section>
+
+  <section>
+    <h2>Następne kroki</h2>
+    <ol class="next">
+      <li><b>Test z zespołem (5–15 osób)</b><span>Wersja sieciowa pod jednym linkiem, logowanie e‑mailem, wspólne projekty</span></li>
+      <li><b>Własna poczta do logowania</b><span>Własny serwer poczty (SMTP), żeby link logowania docierał do każdego testera</span></li>
+      <li><b>Godziny → wycena</b><span>Godziny planowane i zużyte, stawki za rodzaj usługi, eksport do Excela</span></li>
+      <li><b>Oferta PDF z szablonu</b><span>Oferta, raport realizacji, wycena, z logo i kolorami studia</span></li>
+      <li><b>Panel klienta</b><span>Akceptacja etapu i uwagi przypięte w miejscu na obrazie</span></li>
+      <li><b>Wersja 3.0</b><span>Kropla, joystick i widoki zależne od typu osoby (niżej)</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Zrzuty ekranu <small>wersja 2.1</small></h2>
+    <div class="shots">
+      <figure class="wide"><a href="img/gantt.jpg" target="_blank" rel="noopener"><img src="img/gantt.jpg" alt="Harmonogram Gantta z projektem Rebranding pracowni: kroki, etapy warsztat, przegląd i akceptacja, osoby, statusy i procenty" loading="lazy" width="1600" height="928"></a><figcaption><b>Harmonogram.</b> Projekty, kroki, etapy, osoby, statusy.</figcaption></figure>
+      <figure><a href="img/todo.jpg" target="_blank" rel="noopener"><img src="img/todo.jpg" alt="Lista zadań na dziś z sekcjami Super ważne, Zaległe i Zaplanowane na godzinę" loading="lazy"></a><figcaption><b>Lista zadań na dziś.</b> Dzień w jednym miejscu, z przypomnieniami.</figcaption></figure>
+      <figure><a href="img/czas.jpg" target="_blank" rel="noopener"><img src="img/czas.jpg" alt="Okno Czas pracy ze stoperem i Pomodoro przypisanym do projektu" loading="lazy"></a><figcaption><b>Czas pracy.</b> Stoper i Pomodoro liczą godziny na projekt.</figcaption></figure>
+      <figure><a href="img/komentarze.jpg" target="_blank" rel="noopener"><img src="img/komentarze.jpg" alt="Komentarze przy krokach harmonogramu, pomarańczowe i czerwone pilne" loading="lazy"></a><figcaption><b>Komentarze.</b> Przy każdym kroku; pilne widać od razu.</figcaption></figure>
+      <figure><a href="img/notatnik.jpg" target="_blank" rel="noopener"><img src="img/notatnik.jpg" alt="Szuflada projektu z notatnikiem" loading="lazy"></a><figcaption><b>Notatnik projektu.</b> Wspólne notatki zespołu.</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Wersja 3.0 <span class="badge">rozważania</span></h2>
+    <div class="v3">
+      <ul>
+        <li><b>Kropla:</b> jedno wejście na wszystko. Tekst, głos albo zdjęcie odręcznej listy zamienia się w listę zadań lub plan projektu. Później z pomocą AI.</li>
+        <li><b>Joystick i 9 widoków tych samych danych:</b> Gantt, lista dat, tablica kanban, stos, pulpit, klient, godziny. Dwa warianty sterowania: „Płatki” i „Techniczny”.</li>
+        <li><b>Morf:</b> wspólny, miękki i „odręczny” język wizualny. Ta sama żywa kropla w przyciskach, joysticku i Pomodoro.</li>
+        <li><b>Start zależny od typu osoby</b> i wygląd do wyboru (skórki).</li>
+        <li><b>Stos warsztatowy:</b> slajdy z PowerPointa jako plansze odkrywane krok po kroku, notki uczestników z telefonów.</li>
+      </ul>
+    </div>
+    <div class="shots">
+      <figure><a href="img/morf.jpg" target="_blank" rel="noopener"><img src="img/morf.jpg" alt="Moduł Morf: morfująca Kropla w kolorach palety i joystick Płatki" loading="lazy"></a><figcaption><b>Morf.</b> Kropla w kolorach aplikacji i joystick „Płatki”.</figcaption></figure>
+      <figure><a href="img/stos.jpg" target="_blank" rel="noopener"><img src="img/stos.jpg" alt="Widok Stos z kolorowymi karteczkami i przyciskiem Zrób z tego plan" loading="lazy"></a><figcaption><b>Stos.</b> Twórczy nieład, z którego jednym kliknięciem powstaje plan.</figcaption></figure>
+    </div>
+  </section>
+
+  <footer>GanttBoy · projekt autorski i zadanie kursowe · stan na 29.11.2026</footer>
+</div>
+</body>
+</html>
