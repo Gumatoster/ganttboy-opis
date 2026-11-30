@@ -297,14 +297,24 @@ footer { font: 13px var(--f-head); color: var(--muted); border-top: 1px solid va
   </section>
 
   <section>
+    <h2>Wygląd i komponenty <small>skąd się bierze i dokąd idzie</small></h2>
+    <div class="three">
+      <div class="tile"><h3>Własne, nie z gotowca</h3><p>GanttBoy nie korzysta z gotowej biblioteki komponentów (Tailwind, Bootstrap, Material). Przyciski, przełączniki, wiersze i paski powstały od zera w jednym pliku HTML.</p></div>
+      <div class="tile"><h3>Źródło: notatki z Figmy</h3><p>Wygląd wynika z makiety w Figmie: kroje IBM Plex Mono i Plex Sans Condensed, ikony z opisem po najechaniu, kropki statusu, paleta. Kolory skórek (Klasyczna, Ciepła, Mono, Obrys) są zapisane w kodzie jako zmienne.</p></div>
+      <div class="tile"><h3>Następny krok: biblioteka w Figmie</h3><p>Zbudowana z kodu GanttBoya: zmienne (skórka = tryb), style tekstu i komponenty, w tym Morf, joystick i pierścień Pomodoro. Pozwoli oglądać zmiany w Figmie, zanim trafią do kodu.</p></div>
+    </div>
+  </section>
+
+  <section>
     <h2>Następne kroki</h2>
     <ol class="next">
+      <li><b>Biblioteka komponentów w Figmie</b><span>Zmienne skórek, style tekstu i komponenty zbudowane z kodu; zmiany najpierw w Figmie, potem w kodzie</span></li>
       <li><b>Test z zespołem (5–15 osób)</b><span>Wersja sieciowa pod jednym linkiem, logowanie e‑mailem, wspólne projekty</span></li>
       <li><b>Własna poczta do logowania</b><span>Własny serwer poczty (SMTP), żeby link logowania docierał do każdego testera</span></li>
       <li><b>Godziny → wycena</b><span>Godziny planowane i zużyte, stawki za rodzaj usługi, eksport do Excela</span></li>
       <li><b>Oferta PDF z szablonu</b><span>Oferta, raport realizacji, wycena, z logo i kolorami studia</span></li>
       <li><b>Panel klienta</b><span>Akceptacja etapu i uwagi przypięte w miejscu na obrazie</span></li>
-      <li><b>Wersja 3.0</b><span>Kropla, joystick i widoki zależne od typu osoby (niżej)</span></li>
+      <li><b>Wersja 3.0</b><span>Kropla, joystick i widoki zależne od typu osoby (niżej), testowane w Laboratorium na Vercelu</span></li>
     </ol>
   </section>
 
